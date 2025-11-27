@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FastImage — Responsive Image Compressor</title>
+  <meta name="description" content="FastImage — compress & optimize images in the browser. Choose quality, convert to WebP/JPEG, compare sizes, and download optimized images.">
+  <link rel="canonical" href="https://yourdomain.example.com/fastimage">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:title" content="FastImage — Responsive Image Compressor">
+  <meta property="og:description" content="Compress & optimize images client-side. Choose quality levels, convert to WebP/JPEG, preview and download optimized images.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yourdomain.example.com/fastimage">
+  <meta property="og:image" content="/assets/fastimage-og.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FastImage — Responsive Image Compressor">
+  <meta name="twitter:description" content="Compress & optimize images client-side. Choose quality levels, convert to WebP/JPEG, preview and download optimized images.">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "FastImage",
+    "url": "https://yourdomain.example.com/fastimage",
+    "description": "Client-side image compression and optimization tool.",
+    "applicationCategory": "Image Editing",
+    "operatingSystem": "All",
+    "headline": "FastImage — Responsive Image Compressor"
+  }
+  </script>
+
+  <!-- Critical styles inlined for fast first paint -->
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#06b6d4}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#071027 0%, #061423 100%)}
+    .container{max-width:1100px;margin:24px auto;padding:20px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    h1{font-size:clamp(1.2rem,2.5vw,1.6rem);margin:0}
+    .lead{color:var(--muted);font-size:0.95rem}
+    .grid{display:grid;gap:16px}
+    .main{grid-template-columns:1fr;}
+    @media(min-width:900px){.main{grid-template-columns:2fr 360px}}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:16px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    .u-center{text-align:center}
+    .controls{display:flex;flex-direction:column;gap:12px}
+    label{font-size:0.9rem;color:var(--muted)}
+    input[type=file]{padding:8px}
+    .range{display:flex;gap:12px;align-items:center}
+    .btn{background:var(--accent);color:#052026;border:none;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+    .preview-item{background:rgba(255,255,255,0.01);padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:8px}
+    .preview-item img{width:100%;height:140px;object-fit:contain;border-radius:6px}
+    .meta{font-size:0.85rem;color:var(--muted);display:flex;justify-content:space-between}
+    .ad-slot{min-height:90px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.95rem}
+    footer{margin-top:18px;color:var(--muted);font-size:0.85rem;text-align:center}
+    .flex{display:flex;gap:8px;align-items:center}
+    progress{width:100%}
+    .small{font-size:0.82rem;color:var(--muted)}
+    .badge{background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;font-weight:600}
+    .config{display:flex;flex-direction:column;gap:8px}
+    .select,select,input[type=number]{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  </style>
+
+  <!-- AdSense: Replace the client id with your own pub id (ca-pub-XXXXXXXX) -->
+  <!-- NOTE: For the script, set the client query parameter to your publisher id. Keep crossorigin attr. -->
+  <!-- Example: <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>FastImage — Image Compressor</h1>
+        <p class="lead">Compress & optimize images in the browser — no upload required. Privacy-first, fast and responsive.</p>
+      </div>
+      <div class="flex">
+        <div class="badge">Client-side</div>
+      </div>
+    </header>
+
+    <main class="grid main" role="main">
+      <section class="card" aria-labelledby="controls-heading">
+        <h2 id="controls-heading" class="u-center">Upload & Compress</h2>
+
+        <!-- Top ad slot (desktop + mobile) -->
+        <div class="ad-slot" id="ad-top">AD SLOT — replace with your AdSense unit below</div>
+
+        <div class="controls" style="margin-top:12px">
+          <div class="config">
+            <label>Choose images (JPG/PNG/WebP). You can select multiple files:</label>
+            <input type="file" id="fileInput" accept="image/*" multiple>
+          </div>
+
+          <div class="config">
+            <label>Compression level: <span id="qualityLabel">70</span>%</label>
+            <div class="range">
+              <input id="qualityRange" type="range" min="10" max="100" value="70">
+            </div>
+          </div>
+
+          <div class="config">
+            <label>Output format</label>
+            <select id="formatSelect" class="select">
+              <option value="auto">Auto (keep original when possible)</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/webp">WebP (smaller, modern)</option>
+            </select>
+          </div>
+
+          <div class="config">
+            <label>Max dimension (px) — resize if larger (leave empty for original)</label>
+            <input type="number" id="maxDim" placeholder="e.g. 1600" class="select">
+          </div>
+
+          <div class="flex" style="margin-top:6px">
+            <button class="btn" id="compressBtn">Compress Selected</button>
+            <button class="btn ghost" id="clearBtn">Clear</button>
+          </div>
+
+          <div style="margin-top:6px">
+            <progress id="progress" value="0" max="100" style="display:none"></progress>
+            <div class="small" id="status">No files selected.</div>
+          </div>
+        </div>
+
+        <hr style="opacity:0.06;margin:14px 0">
+
+        <div>
+          <h3 class="small">Preview & Downloads</h3>
+          <div id="preview" class="preview" aria-live="polite"></div>
+        </div>
+
+      </section>
+
+      <!-- Sidebar: ads + tips -->
+      <aside class="card">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="ad-slot" id="ad-side">AD SLOT — sidebar unit</div>
+
+          <div>
+            <h4>Tips for best results</h4>
+            <ul style="color:var(--muted);padding-left:18px;margin:0">
+              <li>Use WebP for best compression where supported.</li>
+              <li>Lower quality + modest max dimension yields best size savings.</li>
+              <li>Batch compress multiple small images for faster results.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Monetization (AdSense)</h4>
+            <p class="small">Replace the AD_CLIENT and AD_SLOT values in the configuration section of the HTML (near top) with your AdSense Publisher ID and Ad Unit ID to enable ads. See comments in source for placement.</p>
+          </div>
+
+          <!-- Small footer ad -->
+          <div class="ad-slot" id="ad-bottom">AD SLOT — footer unit</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="small">Built with love • No images leave your device • Supports JPEG & WebP conversion</div>
+    </footer>
+  </div>
+
+  <!-- ====== Begin Script (deferred) ====== -->
+  <script>
+  // --------- Configuration: replace with your AdSense details ----------
+  // Put your publisher id (ca-pub-XXXXXXXXXXXX) and ad unit ids here.
+  // Example: AD_CLIENT = 'ca-pub-1234567890123456'
+  // Example: AD_UNITS = {top: '1111111111', side: '2222222222', bottom:'3333333333'}
+  const AD_CLIENT = 'ca-pub-REPLACE_WITH_YOUR_PUBID';
+  const AD_UNITS = { top: 'AD_UNIT_ID_TOP', side: 'AD_UNIT_ID_SIDE', bottom: 'AD_UNIT_ID_BOTTOM' };
+  // --------------------------------------------------------------------
+
+  // Optionally load AdSense script only if the user replaced AD_CLIENT
+  (function maybeLoadAds(){
+    if(AD_CLIENT && !AD_CLIENT.includes('REPLACE')){
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CLIENT}`;
+      s.crossOrigin = 'anonymous';
+      document.head.appendChild(s);
+      s.onload = () => renderAds();
+    } else {
+      // If not configured, we still show placeholders
+      console.info('AdSense not configured. Replace AD_CLIENT and AD_UNITS in the HTML to enable ads.');
+    }
+  })();
+
+  function renderAds(){
+    const slots = [ ['ad-top', AD_UNITS.top], ['ad-side', AD_UNITS.side], ['ad-bottom', AD_UNITS.bottom] ];
+    slots.forEach(([id, slot]) => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.innerHTML = '';
+      if(!slot || slot.includes('AD_UNIT')){
+        el.textContent = 'Replace AD_UNIT_ID in configuration to show live AdSense ad here.';
+        return;
+      }
+      const ins = document.createElement('ins');
+      ins.className = 'adsbygoogle';
+      ins.style.display = 'block';
+      ins.setAttribute('data-ad-client', AD_CLIENT);
+      ins.setAttribute('data-ad-slot', slot);
+      // Auto format for responsive
+      ins.setAttribute('data-ad-format', 'auto');
+      ins.setAttribute('data-full-width-responsive', 'true');
+      el.appendChild(ins);
+      try{(adsbygoogle = window.adsbygoogle || []).push({});}catch(e){console.warn(e)}
+    });
+  }
+
+  // ---------- Image compression logic ----------
+  const fileInput = document.getElementById('fileInput');
+  const qualityRange = document.getElementById('qualityRange');
+  const qualityLabel = document.getElementById('qualityLabel');
+  const compressBtn = document.getElementById('compressBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const preview = document.getElementById('preview');
+  const status = document.getElementById('status');
+  const progress = document.getElementById('progress');
+  const formatSelect = document.getElementById('formatSelect');
+  const maxDimInput = document.getElementById('maxDim');
+
+  let selectedFiles = [];
+
+  qualityRange.addEventListener('input', ()=>{ qualityLabel.textContent = qualityRange.value; });
+
+  fileInput.addEventListener('change', e => {
+    selectedFiles = Array.from(e.target.files || []);
+    renderSelected();
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    selectedFiles = [];
+    fileInput.value = '';
+    preview.innerHTML = '';
+    status.textContent = 'Cleared.';
+  });
+
+  compressBtn.addEventListener('click', async ()=>{
+    if(selectedFiles.length === 0){ status.textContent = 'No files selected.'; return }
+    const quality = Math.max(10, Math.min(100, parseInt(qualityRange.value || '70')))/100;
+    const outFormat = formatSelect.value;
+    const maxDim = parseInt(maxDimInput.value) || null;
+
+    progress.style.display = 'block';
+    progress.value = 0;
+    status.textContent = `Compressing ${selectedFiles.length} file(s)...`;
+
+    const total = selectedFiles.length;
+    for(let i=0;i<total;i++){
+      progress.value = Math.round((i/total)*100);
+      try{
+        const file = selectedFiles[i];
+        const result = await compressImageFile(file, quality, outFormat, maxDim);
+        addPreviewItem(file, result.blob, result.info);
+      }catch(err){ console.error(err); }
+    }
+    progress.value = 100;
+    status.textContent = `Compression finished. ${selectedFiles.length} processed.`;
+    setTimeout(()=>progress.style.display='none',800);
+  });
+
+  function renderSelected(){
+    preview.innerHTML = '';
+    if(selectedFiles.length===0){ status.textContent = 'No files selected.'; return }
+    status.textContent = `${selectedFiles.length} file(s) ready. Click Compress.`;
+    selectedFiles.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = f.name;
+      const reader = new FileReader();
+      reader.onload = ev => img.src = ev.target.result;
+      reader.readAsDataURL(f);
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = `<span title="${escapeHtml(f.name)}">${truncate(f.name,28)}</span><span class="small">${formatBytes(f.size)}</span>`;
+      div.appendChild(img);
+      div.appendChild(meta);
+      preview.appendChild(div);
+    });
+  }
+
+  async function compressImageFile(file, quality, outFormat, maxDim){
+    // Returns {blob, info:{origSize, newSize, reduction}}
+    const dataUrl = await fileToDataURL(file);
+    const img = await loadImage(dataUrl);
+
+    // compute target size
+    let width = img.naturalWidth, height = img.naturalHeight;
+    if(maxDim){
+      const ratio = Math.max(width/ maxDim, height/ maxDim, 1);
+      width = Math.round(width/ratio);
+      height = Math.round(height/ratio);
+    }
+
+    const mime = decideOutputMime(file.type, outFormat);
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img,0,0,width,height);
+
+    // try to get a Blob via toBlob
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+    const newSize = blob ? blob.size : 0;
+    return { blob, info: { origSize: file.size, newSize, reduction: file.size ? Math.round(100*(1 - newSize/file.size)) : 0 } };
+  }
+
+  function decideOutputMime(origType, outFormat){
+    if(outFormat === 'auto'){
+      // keep original if jpeg/png, else use webp
+      if(origType === 'image/png' || origType === 'image/jpeg' || origType === 'image/webp') return origType;
+      return 'image/jpeg';
+    }
+    return outFormat || 'image/jpeg';
+  }
+
+  function fileToDataURL(file){
+    return new Promise((resolve,reject)=>{
+      const fr = new FileReader();
+      fr.onload = e => resolve(e.target.result);
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(dataUrl){
+    return new Promise((resolve,reject)=>{
+      const img = new Image();
+      img.onload = ()=>resolve(img);
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+  }
+
+  function addPreviewItem(origFile, blob, info){
+    const div = document.createElement('div');
+    div.className = 'preview-item';
+    const url = URL.createObjectURL(blob);
+    const img = document.createElement('img'); img.src = url; img.alt = origFile.name;
+    const meta = document.createElement('div'); meta.className = 'meta';
+    meta.innerHTML = `<div style=\"display:flex;flex-direction:column;gap:6px\"><strong>${escapeHtml(truncate(origFile.name,30))}</strong><span class='small'>Original: ${formatBytes(info.origSize)} → New: ${formatBytes(info.newSize)} (${info.reduction}% smaller)</span></div>`;
+    const actions = document.createElement('div'); actions.className='flex'; actions.style.justifyContent='space-between';
+    const dl = document.createElement('a'); dl.href = url; dl.download = makeDownloadName(origFile.name); dl.className='btn'; dl.textContent='Download';
+    const open = document.createElement('a'); open.href = url; open.target='_blank'; open.className='btn ghost'; open.textContent='Open';
+    actions.appendChild(dl); actions.appendChild(open);
+    div.appendChild(img); div.appendChild(meta); div.appendChild(actions);
+    preview.prepend(div);
+  }
+
+  function makeDownloadName(name){
+    const dot = name.lastIndexOf('.');
+    const base = dot>-1 ? name.substring(0,dot) : name;
+    return `${base}-optimized.jpg`;
+  }
+
+  function formatBytes(bytes){
+    if(bytes===0) return '0 B';
+    const k = 1024; const sizes = ['B','KB','MB','GB']; const i = Math.floor(Math.log(bytes)/Math.log(k));
+    return parseFloat((bytes/Math.pow(k,i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  function truncate(s, n){ return s.length>n ? s.slice(0,n-1)+'…' : s }
+  function escapeHtml(unsafe){ return unsafe.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c])) }
+
+  // Accessibility: keyboard shortcuts
+  document.addEventListener('keydown', e =>{
+    if(e.key === 'c' && (e.ctrlKey||e.metaKey)){
+      e.preventDefault(); compressBtn.click();
+    }
+  });
+
+  // SEO-friendly: populate meta tags dynamically for single-page preview (optional)
+  document.title = 'FastImage — Client-side Image Compressor';
+
+  </script>
+  <!-- ====== End Script ====== -->
+
+</body>
+</html>
